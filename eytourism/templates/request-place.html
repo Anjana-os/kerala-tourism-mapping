@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Request New Place</title>
+
+    <style>
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(to bottom, #1fa2ff, #12d8fa, #a6ffcb);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .card {
+            background: white;
+            padding: 35px 40px;
+            width: 420px;
+            border-radius: 14px;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.18);
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 25px;
+            color: #333;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 11px;
+            margin-top: 8px;
+            border-radius: 7px;
+            border: 1px solid #ccc;
+            font-size: 14px;
+            font-family: inherit;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 90px;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #1fa2ff;
+        }
+
+        button {
+            width: 100%;
+            padding: 13px;
+            margin-top: 20px;
+            background: #1fa2ff;
+            color: white;
+            border: none;
+            border-radius: 9px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background: #0d8de3;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="card">
+    <h2>📍 Request New Place</h2>
+
+    <form method="post">
+        {% csrf_token %}
+
+        <input name="name" placeholder="Place name" required>
+
+        <select name="category" required>
+            <option value="">Select category</option>
+            {% for cat in categories %}
+                <option value="{{ cat.id }}">{{ cat.name }}</option>
+            {% endfor %}
+        </select>
+
+        <textarea name="description" placeholder="Description"></textarea>
+
+        <input name="best_season" placeholder="Best season">
+        <input name="address" placeholder="Address">
+        <input name="map_link" placeholder="Map link">
+        <input name="image_url" placeholder="Image URL">
+
+        <button type="submit">🚀 Send Request</button>
+    </form>
+</div>
+
+</body>
+</html>

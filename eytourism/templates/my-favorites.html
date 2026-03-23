@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Favorite Places</title>
+    <style>
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(to bottom, #1fa2ff, #12d8fa, #a6ffcb);
+            padding: 20px;
+        }
+
+        h2 {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            font-weight: 700;
+            font-size: 32px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+        }
+
+        .favorite-card {
+            background: rgba(255, 255, 255, 0.92);
+            border-radius: 18px;
+            padding: 25px 30px;
+            margin-bottom: 25px;
+            box-shadow: 0 12px 25px rgba(0,0,0,0.18);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .favorite-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 18px 35px rgba(0,0,0,0.25);
+        }
+
+        .place-image {
+            width: 130px;
+            height: 90px;
+            object-fit: cover;
+            border-radius: 14px;
+        }
+
+        .place-info {
+            flex: 1;
+            margin-left: 25px;
+        }
+
+        .place-name {
+            font-size: 24px;
+            font-weight: 700;
+            color: #045;
+            margin-bottom: 8px;
+        }
+
+        .place-rating {
+            margin-top: 6px;
+            color: #055;
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .place-address {
+            margin-top: 4px;
+            color: #066;
+            font-size: 15px;
+        }
+
+        .view-btn {
+            text-decoration: none;
+            padding: 12px 20px;
+            border-radius: 12px;
+            background: linear-gradient(to right, #11998e, #38ef7d);
+            color: white;
+            font-weight: 600;
+            transition: opacity 0.3s ease;
+            font-size: 14px;
+        }
+
+        .view-btn:hover {
+            opacity: 0.85;
+        }
+
+        .no-favorites {
+            text-align: center;
+            font-size: 20px;
+            color: white;
+            margin-top: 60px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 40px;
+            border-radius: 18px;
+        }
+
+        .remove-favorite {
+            background: linear-gradient(to right, #ff7e5f, #feb47b);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 12px;
+            margin-top: 10px;
+            transition: opacity 0.3s ease;
+        }
+
+        .remove-favorite:hover {
+            opacity: 0.8;
+        }
+    </style>
+</head>
+
+<body>
+    <h2>❤️ My Favorite Places</h2>
+
+    <div class="container">
+        {% for fav in favorites %}
+        <div class="favorite-card">
+            {% if fav.place.image_url %}
+                <img src="{{ fav.place.image_url }}" alt="{{ fav.place.name }}" class="place-image">
+            {% else %}
+                <div class="place-image" style="background: #f0f0f0; display: flex; align-items: center; justify-content: center; color: #666;">
+                    No Image
+                </div>
+            {% endif %}
+
+            <div class="place-info">
+                <div class="place-name">
+                    {{ fav.place.name }}
+                </div>
+
+                <div class="place-rating">
+                    ⭐ {{ fav.avg_rating|default:"No ratings" }}
+                </div>
+
+                <div class="place-address">
+                    📍 {{ fav.place.address }}
+                </div>
+
+                <form method="POST" action="{% url 'remove_favorite' fav.place.id %}" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="remove-favorite">Remove from Favorites</button>
+                </form>
+            </div>
+
+            <a class="view-btn" href="{% url 'place_detail' fav.place.id %}">
+                View Details →
+            </a>
+        </div>
+        {% empty %}
+        <div class="no-favorites">
+            No favorites yet 🌴<br>
+            <small>Start exploring and add some places to your favorites!</small>
+        </div>
+        {% endfor %}
+    </div>
+</body>
+</html>

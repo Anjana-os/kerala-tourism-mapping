@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Explore Kerala</title>
+
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+
+    <style>
+
+        body{
+            margin:0;
+            font-family: 'Poppins', sans-serif;
+            background:#f5f7fa;
+        }
+
+
+/* HERO CONTAINER */
+.hero {
+    position: relative;
+    height: 100vh;
+    overflow: hidden;
+}
+.hero-menu span {
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.hero-menu span:hover {
+    color: #f1c40f;
+}
+/* VIDEO */
+.bg-video {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: translate(-50%, -50%);
+    z-index: -2;
+}
+.featured {
+    padding: 60px 80px;
+    background: #f5f7fa;
+}
+
+.featured h2 {
+    text-align: center;
+    font-size: 32px;
+    margin-bottom: 40px;
+}
+
+/* ROW STYLE */
+.feature-row {
+    display: flex;
+    align-items: center;
+    gap: 40px;
+    margin-bottom: 40px;
+}
+
+/* IMAGE */
+.feature-row img {
+    width: 50%;
+    height: 300px;
+    object-fit: cover;
+    border-radius: 12px;
+}
+
+/* TEXT */
+.feature-text {
+    width: 50%;
+}
+
+.feature-text h3 {
+    font-size: 24px;
+    margin-bottom: 10px;
+}
+
+.feature-text p {
+    font-size: 16px;
+    color: #555;
+}
+/* DARK OVERLAY */
+.hero::after {
+    content: "";
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.4);
+    backdrop-filter: blur(2px);
+    top: 0;
+    left: 0;
+    z-index: -1;
+}
+.navbar {
+    position: absolute;
+    top: 0;
+    width: 100%;
+    padding: 20px 1px;
+    display: flex;
+    justify-content: space-between;
+    color: white;
+    z-index: 2;
+}
+
+.navbar a {
+    color: white;
+    margin-left: 25px;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+/* RIGHT TEXT */
+.hero-text {
+    position: absolute;
+    right: 80px;
+    bottom: 100px;
+    color: white;
+    max-width: 400px;
+}
+
+.hero-text h1 {
+    font-size: 40px;
+    margin-bottom: 10px;
+}
+
+.hero-text p {
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+/* BUTTON */
+.hero-text button {
+    margin-top: 15px;
+    padding: 10px 20px;
+    border: 1px solid white;
+    background: transparent;
+    color: white;
+    border-radius: 20px;
+    cursor: pointer;
+}
+
+.hero-text button:hover {
+    background: white;
+    color: black;
+}
+.hero-menu {
+    position: absolute;
+    bottom: 30px;
+    left: 50px;
+    color: white;
+    display: flex;
+    gap: 20px;
+}
+
+        /* SECTION TITLE */
+
+        .section-title{
+            text-align:center;
+            font-size:32px;
+            margin-top:50px;
+        }
+
+        /* DESTINATIONS */
+
+        .places{
+            padding:40px;
+        }
+
+        .cards{
+            display:grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px,1fr));
+            gap:25px;
+            margin-top:30px;
+        }
+
+        .card{
+            background:white;
+            border-radius:12px;
+            overflow:hidden;
+            box-shadow:0 4px 12px rgba(0,0,0,0.1);
+            transition:0.3s;
+        }
+
+        .card:hover{
+            transform:translateY(-10px);
+        }
+
+        .card img{
+            width:100%;
+            height:180px;
+            object-fit:cover;
+        }
+
+        .card h3{
+            padding:15px;
+            margin:0;
+        }
+
+        /* FOOTER */
+
+        footer{
+            background:#2c3e50;
+            color:white;
+            text-align:center;
+            padding:20px;
+            margin-top:50px;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+
+<!-- HERO -->
+
+{% load static %}
+
+<div class="hero">
+
+    <!-- Background Video -->
+    <video autoplay muted loop playsinline class="bg-video" id="heroVideo">
+    <source src="{% static 'videos/hills.mp4' %}" type="video/mp4">
+</video>
+
+    <!-- NAVBAR OVER VIDEO -->
+    <div class="navbar">
+        <h2> Kerala Tourism</h2>
+
+      <div>
+    <a href="{% url 'home' %}">Home</a>
+    <a href="{% url 'login' %}">Login</a>
+    <a href="{% url 'signup' %}">Sign Up</a>
+    <a href="/admin/">Admin</a>
+</div>
+    </div>
+<div class="hero-menu">
+    <span onclick="changeContent('hills')">Hills</span>
+    <span onclick="changeContent('waterfalls')">Waterfalls</span>
+    <span onclick="changeContent('backwaters')">Backwaters</span>
+    <span onclick="changeContent('beaches')">Beaches</span>
+</div>
+    <!-- RIGHT SIDE TEXT -->
+    <div class="hero-text">
+    <h1 id="title">Hills</h1>
+    <p id="description">
+        Travelling along the winding roads of Kerala is always worth the sight...
+    </p>
+    
+</div>
+
+</div>
+<!-- DESTINATIONS -->
+<!-- FEATURED SECTION -->
+
+<div class="featured">
+
+    <h2>Explore Kerala</h2>
+
+    <div class="feature-row">
+
+        <img src="{% static 'images/munnar.webp' %}">
+
+        <div class="feature-text">
+            <h3>Munnar Hills</h3>
+            <p>Munnar is a beautiful hill station in Kerala known for its vast tea plantations, cool climate, and misty mountains. It is a perfect destination for nature lovers and those seeking a peaceful getaway.</p>
+        </div>
+
+    </div>
+
+    <div class="feature-row">
+
+        <img src="{% static 'images/backwater.jpg' %}">
+
+        <div class="feature-text">
+            <h3>Backwaters</h3>
+            <p>The backwaters of Kerala are a network of serene canals, lakes, and lagoons. Houseboat cruises in places like Alleppey offer a relaxing experience through lush greenery and village life.</p>
+        </div>
+
+    </div>
+
+    <div class="feature-row">
+
+        <img src="{% static 'images/kathakali.webp' %}">
+
+        <div class="feature-text">
+            <h3>Kathakali</h3>
+            <p>Kathakali is a classical dance-drama of Kerala famous for its elaborate makeup, costumes, and expressive storytelling. It portrays stories from Indian epics through gestures and facial expressions.</p>
+        </div>
+
+    </div>
+    <div class="feature-row">
+
+        <img src="{% static 'images/Theyyam.jpeg' %}">
+
+        <div class="feature-text">
+            <h3>Theyyam</h3>
+            <p>Theyyam is a traditional ritual art form of North Kerala, known for its vibrant costumes, face painting, and spiritual performances. It represents a blend of dance, music, and devotion.</p>
+        </div>
+
+    </div>
+
+</div>
+
+<!-- FOOTER -->
+
+<footer>
+<p>© 2026 Kerala Tourism | Designed with ❤️</p>
+</footer>
+
+</body>
+<script>
+
+function changeContent(type) {
+
+    const video = document.getElementById("heroVideo");
+    const title = document.getElementById("title");
+    const desc = document.getElementById("description");
+
+    if (type === "hills") {
+        video.src = "{% static 'videos/hills.mp4' %}";
+        video.load();
+        video.play();
+        title.innerText = "Hills";
+        desc.innerText = "Explore the beautiful hill stations of Kerala like Munnar with misty mountains and tea plantations.";
+    }
+
+    else if (type === "waterfalls") {
+        video.src = "{% static 'videos/waterfalls.mp4' %}";
+        title.innerText = "Waterfalls";
+        desc.innerText = "Experience the breathtaking waterfalls of Kerala surrounded by lush greenery.";
+    }
+
+    else if (type === "backwaters") {
+        video.src = "{% static 'videos/backwaters.mp4' %}";
+        title.innerText = "Backwaters";
+        desc.innerText = "Relax in the serene backwaters of Alleppey with houseboat experiences.";
+    }
+
+    else if (type === "beaches") {
+        video.src = "{% static 'videos/beaches.mp4' %}";
+        title.innerText = "Beaches";
+        desc.innerText = "Enjoy the golden sands and sunset views at Kerala's beautiful beaches.";
+    }
+
+}
+
+</script>
+</html>

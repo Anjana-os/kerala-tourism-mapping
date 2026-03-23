@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Package Requests - Admin</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(to bottom, #1fa2ff, #12d8fa, #a6ffcb);
+            min-height: 100vh;
+            padding: 30px 20px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        header {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 25px 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            margin: 0;
+            color: #1fa2ff;
+            font-size: 28px;
+        }
+
+        .section {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            margin-bottom: 30px;
+        }
+
+        .request-card {
+            background: #f9f9f9;
+            border-left: 5px solid #1fa2ff;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 20px;
+            align-items: start;
+        }
+
+        .request-details {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .package-name {
+            font-size: 20px;
+            font-weight: 700;
+            color: #045;
+            margin-bottom: 8px;
+        }
+
+        .package-meta {
+            font-size: 14px;
+            color: #666;
+            line-height: 1.8;
+        }
+
+        .price {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1fa2ff;
+            margin-top: 10px;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            flex-direction: column;
+        }
+
+        .btn {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 13px;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .btn-approve {
+            background: linear-gradient(135deg, #11998e, #38ef7d);
+            color: white;
+        }
+
+        .btn-approve:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(56, 239, 125, 0.3);
+        }
+
+        .btn-reject {
+            background: linear-gradient(135deg, #ff7675, #ff5252);
+            color: white;
+        }
+
+        .btn-reject:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 82, 82, 0.3);
+        }
+
+        .empty-message {
+            text-align: center;
+            padding: 40px 20px;
+            color: #aaa;
+            font-size: 16px;
+        }
+
+        .business-user {
+            font-size: 12px;
+            color: #999;
+            margin-bottom: 5px;
+        }
+
+        .place-name {
+            font-size: 13px;
+            color: #1fa2ff;
+            font-weight: 600;
+        }
+
+        @media (max-width: 768px) {
+            .request-card {
+                grid-template-columns: 1fr;
+            }
+
+            .action-buttons {
+                flex-direction: row;
+            }
+
+            .btn {
+                flex: 1;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+    <header>
+        <h1>📦 Package Requests - Admin Review</h1>
+        <p style="margin-bottom: 0; color: #999;">Review and approve or reject package submissions from business teams</p>
+    </header>
+
+    <div class="section">
+        {% if requests %}
+            {% for request in requests %}
+            <div class="request-card">
+                <div class="request-details">
+                    <div class="business-user">👤 From: <strong>{{ request.business_user.username }}</strong></div>
+                    <div class="place-name">📍 {{ request.place.name }}</div>
+                    <div class="package-name">{{ request.name }}</div>
+                    <div class="package-meta">
+                        <strong>Duration:</strong> {{ request.duration_days }} days<br>
+                        <strong>Description:</strong> {{ request.description|truncatewords:20 }}<br>
+                        <strong>Includes:</strong> {{ request.includes|truncatewords:15 }}
+                    </div>
+                    <div class="price">💰 ₹{{ request.price }}</div>
+                    {% if request.contact_name %}
+                    <div class="package-meta" style="margin-top: 12px; padding-top: 12px; border-top: 1px solid #ddd;">
+                        <strong style="color: #1fa2ff;">📞 Contact Information:</strong><br>
+                        <strong>Name:</strong> {{ request.contact_name }}<br>
+                        <strong>Phone:</strong> {{ request.contact_phone }}<br>
+                        <strong>Email:</strong> {{ request.contact_email }}<br>
+                        {% if request.contact_website %}<strong>Website:</strong> <a href="{{ request.contact_website }}" target="_blank" style="color: #1fa2ff;">{{ request.contact_website }}</a>{% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="action-buttons">
+                    <a href="{% url 'approve_package' request.id %}" class="btn btn-approve">✅ Approve</a>
+                    <a href="{% url 'reject_package' request.id %}" class="btn btn-reject">❌ Reject</a>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="empty-message">
+                ✨ No pending package requests<br>
+                <small>All packages have been reviewed!</small>
+            </div>
+        {% endif %}
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Business Team Dashboard</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(to bottom, #1fa2ff, #12d8fa, #a6ffcb);
+            min-height: 100vh;
+            padding: 30px 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+        }
+
+        header {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        h1 {
+            margin: 0;
+            color: #1fa2ff;
+            font-size: 28px;
+        }
+
+        .header-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #1fa2ff, #12d8fa);
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(31, 162, 255, 0.3);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+        }
+
+        section {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            margin-bottom: 30px;
+        }
+
+        h2 {
+            color: #333;
+            margin-top: 0;
+            border-bottom: 3px solid #1fa2ff;
+            padding-bottom: 10px;
+        }
+
+        .package-card {
+            background: #f9f9f9;
+            border: 2px solid #e0e0e0;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .package-card:hover {
+            border-color: #1fa2ff;
+            box-shadow: 0 5px 15px rgba(31, 162, 255, 0.1);
+        }
+
+        .package-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+        }
+
+        .package-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #045;
+            margin: 0;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-approved {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-rejected {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .package-details {
+            margin-top: 12px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .price {
+            font-size: 16px;
+            font-weight: 700;
+            color: #1fa2ff;
+            margin-top: 10px;
+        }
+
+        .empty-message {
+            text-align: center;
+            color: #aaa;
+            padding: 40px 20px;
+            font-size: 16px;
+        }
+
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .header-buttons {
+                width: 100%;
+            }
+
+            .btn {
+                flex: 1;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+    <header>
+        <h1>🏢 Business Team Dashboard</h1>
+        <div class="header-buttons">
+            <a href="{% url 'add_package' %}" class="btn">➕ Add New Package</a>
+            <a href="{% url 'categories' %}" class="btn btn-secondary">⬅ Back</a>
+        </div>
+    </header>
+
+    <!-- Approved Packages -->
+    <section>
+        <h2>✅ Your Approved Packages</h2>
+        {% if approved_packages %}
+            {% for package in approved_packages %}
+            <div class="package-card">
+                <div class="package-header">
+                    <div>
+                        <h3 class="package-title">{{ package.name }}</h3>
+                        <div class="package-details">
+                            <strong>📍 Place:</strong> {{ package.place.name }}<br>
+                            <strong>⏱️ Duration:</strong> {{ package.duration_days }} days<br>
+                            <strong>📝 Includes:</strong> {{ package.includes|truncatewords:15 }}
+                        </div>
+                        {% if package.contact_name %}
+                        <div class="package-details" style="margin-top: 12px; border-top: 1px solid #ddd; padding-top: 12px;">
+                            <strong style="color: #1fa2ff;">📞 Contact Information</strong><br>
+                            <strong>Name:</strong> {{ package.contact_name }}<br>
+                            <strong>Phone:</strong> {{ package.contact_phone }}<br>
+                            <strong>Email:</strong> {{ package.contact_email }}<br>
+                            {% if package.contact_website %}<strong>Website:</strong> <a href="{{ package.contact_website }}" target="_blank" style="color: #1fa2ff;">{{ package.contact_website }}</a>{% endif %}
+                        </div>
+                        {% endif %}
+                        <div class="price">💰 ₹{{ package.price }}</div>
+                    </div>
+                    <span class="status-badge status-approved">Approved</span>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="empty-message">No approved packages yet. Submit a package request to get started!</div>
+        {% endif %}
+    </section>
+
+    <!-- Pending & Rejected Requests -->
+    <section>
+        <h2>📋 Your Package Requests</h2>
+        {% if package_requests %}
+            {% for request in package_requests %}
+            <div class="package-card">
+                <div class="package-header">
+                    <div>
+                        <h3 class="package-title">{{ request.name }}</h3>
+                        <div class="package-details">
+                            <strong>📍 Place:</strong> {{ request.place.name }}<br>
+                            <strong>⏱️ Duration:</strong> {{ request.duration_days }} days<br>
+                            <strong>📝 Includes:</strong> {{ request.includes|truncatewords:15 }}
+                        </div>
+                        {% if request.contact_name %}
+                        <div class="package-details" style="margin-top: 12px; border-top: 1px solid #ddd; padding-top: 12px;">
+                            <strong style="color: #1fa2ff;">📞 Contact Information</strong><br>
+                            <strong>Name:</strong> {{ request.contact_name }}<br>
+                            <strong>Phone:</strong> {{ request.contact_phone }}<br>
+                            <strong>Email:</strong> {{ request.contact_email }}<br>
+                            {% if request.contact_website %}<strong>Website:</strong> <a href="{{ request.contact_website }}" target="_blank" style="color: #1fa2ff;">{{ request.contact_website }}</a>{% endif %}
+                        </div>
+                        {% endif %}
+                        <div class="price">💰 ₹{{ request.price }}</div>
+                    </div>
+                    {% if request.status == 'pending' %}
+                        <span class="status-badge status-pending">Pending Review</span>
+                    {% elif request.status == 'approved' %}
+                        <span class="status-badge status-approved">Approved</span>
+                    {% else %}
+                        <span class="status-badge status-rejected">Rejected</span>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="empty-message">No requests yet. Create your first package!</div>
+        {% endif %}
+    </section>
+</div>
+</body>
+</html>

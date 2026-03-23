@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+{% load static %}
+<html>
+<head>
+    <title>{{ place.name }}</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(to bottom, #1fa2ff, #12d8fa, #a6ffcb);
+        }
+
+        header {
+            padding: 30px 40px;
+            color: white;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 34px;
+            font-weight: 700;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+            padding: 30px 20px 60px;
+        }
+
+        .card {
+            background: rgba(255,255,255,0.95);
+            border-radius: 18px;
+            padding: 25px 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 12px 25px rgba(0,0,0,0.18);
+        }
+
+        .card h2 {
+            margin-top: 0;
+            color: #045;
+        }
+
+        .map-link {
+            display: inline-block;
+            margin-top: 10px;
+            text-decoration: none;
+            font-weight: 600;
+            color: #0066aa;
+        }
+
+        .btn {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 10px 18px;
+            border-radius: 12px;
+            background: linear-gradient(to right, #11998e, #38ef7d);
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .hotel, .review {
+            background: #f6fbff;
+            padding: 15px 18px;
+            border-radius: 14px;
+            margin-top: 15px;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+        }
+
+        .review strong {
+            color: #034;
+        }
+
+        .rating {
+            color: #ff9800;
+            font-weight: 700;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 30px;
+            text-decoration: none;
+            font-weight: 600;
+            color: #034;
+        }
+
+        /* HEART BUTTON STYLES */
+        .heart-btn {
+            background: none;
+            border: none;
+            font-size: 32px;
+            cursor: pointer;
+            padding: 5px 10px;
+            transition: all 0.3s ease;
+            margin-left: 15px;
+            vertical-align: middle;
+        }
+
+        .heart-btn:hover {
+            transform: scale(1.2);
+        }
+
+        .heart-btn.active {
+            animation: heartBeat 0.6s ease-in-out;
+        }
+
+        @keyframes heartBeat {
+            0%, 100% {
+                transform: scale(1);
+            }
+            25% {
+                transform: scale(1.3);
+            }
+            50% {
+                transform: scale(1.1);
+            }
+        }
+
+        .favorite-container {
+            display: flex;
+            align-items: center;
+            margin-top: 10px;
+        }
+
+        .favorite-label {
+            color: #666;
+            font-size: 14px;
+            margin-left: 8px;
+        }
+
+        .hero {
+            position: relative;
+            height: 360px;
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+        }
+
+        .hero-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(0, 0, 0, 0.5), rgba(0,0,0,0.7));
+            z-index: 1;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            max-width: 760px;
+            padding: 0 20px;
+        }
+
+        .hero-content h1 {
+            font-size: 42px;
+            margin-bottom: 12px;
+            text-shadow: 0 4px 14px rgba(0,0,0,0.4);
+        }
+
+        .hero-content p {
+            font-size: 18px;
+            margin-bottom: 16px;
+            line-height: 1.4;
+            text-shadow: 0 3px 10px rgba(0,0,0,0.35);
+        }
+
+        .badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            border: 1px solid rgba(255,255,255,0.35);
+            border-radius: 100px;
+            padding: 8px 14px;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: #fff;
+        }
+
+        .map-frame {
+            margin-top: 16px;
+            border-radius: 14px;
+            overflow: hidden;
+            border: 2px solid rgba(17, 154, 158, 0.35);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.12);
+            height: 300px;
+        }
+
+        .map-frame iframe {
+            width: 100%;
+            height: 100%;
+            min-height: 280px;
+            display: block;
+            border: 0;
+        }
+
+        .hero-btn {
+            display: inline-block;
+            padding: 12px 22px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #12d8fa, #1fa2ff);
+            color: #fff;
+            text-decoration: none;
+            font-weight: 700;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .hero-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+        }
+
+        /* Leaflet map UI */
+        .leaflet-container {
+            border-radius: 14px;
+        }
+    </style>
+
+    <style>
+        .gm-style .gm-style-mylocation-icon {
+            display: none !important;
+        }
+    </style>
+
+    <script src="https://maps.googleapis.com/maps/api/js?key=YOUR_GOOGLE_MAPS_API_KEY&libraries=places"></script>
+</head>
+
+<body>
+
+<header class="hero" style="background-image: url('{% if place.image_url %}{{ place.image_url }}{% else %}/static/images/default-place.jpg{% endif %}');">
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+        <h1>🌊 {{ place.name }}</h1>
+        <p>{{ place.description|truncatewords:22 }}</p>
+        <div class="badge">Best Season: {{ place.best_season }}</div>
+        <a href="{{ place.map_link }}" class="hero-btn">📍 View on Map</a>
+    </div>
+</header>
+
+<div class="container">
+
+    <!-- Place Description -->
+    <div class="card">
+        <h2>Description</h2>
+        <p>{{ place.description }}</p>
+        <p><strong>Best Season:</strong> {{ place.best_season }}</p>
+
+        <div id="routeMap" class="map-frame" style="height: 350px; width: 100%; border-radius: 14px;"></div>
+
+        <p style="font-size:14px; color:#444; margin-top:8px; line-height: 1.4;">Live route map from your current location (blue marker) to <strong>{{ place.name }}</strong> (gold marker). Grant location permission when prompted.  If bbox is not available immediately, the map will update when the browser geolocation callback runs.</p>
+
+        <div class="route-legend" style="margin-top:10px; font-size:13px; color:#555;">
+            <strong>Legend:</strong>
+            <span style="display:inline-block;margin-left:12px;">🔵 Blue dashed line = straight route</span>
+            <span style="display:inline-block;margin-left:12px;">📍 Blue marker = you</span>
+            <span style="display:inline-block;margin-left:12px;">🎯 Gold marker = destination</span>
+            <span style="display:inline-block;margin-left:12px;">🧭 Arrow marker = real-time position</span>
+        </div>
+
+        <button id="toggleEmbedMap" class="btn" style="margin-top:14px;">Show/hide place preview map</button>
+
+        <div id="embedMapContainer" style="display:none; margin-top:12px;">
+            {% if map_embed_url %}
+            <div class="map-frame" style="height: 240px;">
+                <iframe
+                    src="{{ map_embed_url }}"
+                    frameborder="0"
+                    allowfullscreen=""
+                    aria-hidden="false"
+                    tabindex="0"></iframe>
+            </div>
+            {% else %}
+            <div class="map-frame" style="min-height: 180px; display: flex; align-items: center; justify-content: center; color: #444; font-size: 14px;">
+                Place preview unavailable; open external map link below.
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="favorite-container">
+            <button id="favoriteBtn" class="heart-btn" data-place-id="{{ place.id }}" title="Add to Favorites">♡</button>
+            <span class="favorite-label" id="favoriteLabel">Add to Favorites</span>
+        </div>
+
+        <a href="{{ place.map_link }}" class="map-link">🌐 Open in Google Maps</a><br>
+        <a href="{% url 'add_hotel' place.id %}" class="btn">
+    ➕ Add Hotel
+</a>
+    </div>
+
+    <!-- Hotels -->
+    <div class="card">
+        <h2>🏨 Hotels</h2>
+
+        {% if hotels %}
+            {% for hotel in hotels %}
+                <div class="hotel">
+                    {{ hotel.name }}
+                </div>
+            {% endfor %}
+        {% else %}
+            <p>No hotels added yet.</p>
+        {% endif %}
+    </div>
+
+    <!-- Reviews -->
+    <div class="card">
+        <h2>⭐ Reviews</h2>
+
+        <a href="{% url 'add_review' place.id %}" class="btn">
+    ➕ Add Review
+</a>
+
+        {% if reviews %}
+            {% for review in reviews %}
+                <div class="review">
+                    <strong>{{ review.user.username }}</strong><br>
+                    <span class="rating">Rating: {{ review.rating }}/5</span>
+                    <p>{{ review.comment }}</p>
+                </div>
+            {% endfor %}
+        {% else %}
+            <p>No reviews yet.</p>
+        {% endif %}
+    </div>
+
+    <a class="back" href="{% url 'categories' %}">
+        ⬅ Back to Categories
+    </a>
+
+
+</div>
+
+<script>
+    // Heart Button Favorite Handler
+    const favoriteBtn = document.getElementById('favoriteBtn');
+    const favoriteLabel = document.getElementById('favoriteLabel');
+    const placeId = favoriteBtn.getAttribute('data-place-id');
+
+    // Check if already favorited on page load
+    function checkFavoriteStatus() {
+        fetch(`/check-favorite/${placeId}/`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.is_favorite) {
+                    favoriteBtn.textContent = '♥';
+                    favoriteBtn.classList.add('active');
+                    favoriteLabel.textContent = 'Favorited!';
+                    favoriteBtn.style.color = '#e74c3c';
+                } else {
+                    favoriteBtn.textContent = '♡';
+                    favoriteBtn.classList.remove('active');
+                    favoriteLabel.textContent = 'Add to Favorites';
+                    favoriteBtn.style.color = '#999';
+                }
+            });
+    }
+
+    // Initial check
+    checkFavoriteStatus();
+
+    // Handle heart button click
+    favoriteBtn.addEventListener('click', function(e) {
+        e.preventDefault();
+        
+        const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]') ? 
+                          document.querySelector('[name=csrfmiddlewaretoken]').value : 
+                          getCookie('csrftoken');
+
+        fetch(`/toggle-favorite/${placeId}/`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': csrfToken,
+            },
+            body: JSON.stringify({})
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'added') {
+                favoriteBtn.textContent = '♥';
+                favoriteBtn.classList.add('active');
+                favoriteLabel.textContent = 'Favorited!';
+                favoriteBtn.style.color = '#e74c3c';
+            } else if (data.status === 'removed') {
+                favoriteBtn.textContent = '♡';
+                favoriteBtn.classList.remove('active');
+                favoriteLabel.textContent = 'Add to Favorites';
+                favoriteBtn.style.color = '#999';
+            }
+        })
+        .catch(error => console.error('Error:', error));
+    });
+
+    // Helper function to get CSRF token from cookies
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+</script>
+
+<script>
+    function initializeRouteMap() {
+        if (!window.google || !google.maps) {
+            const mapEl = document.getElementById('routeMap');
+            if (mapEl) {
+                mapEl.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#666;font-size:14px;">Google Maps API failed to load.</div>';
+            }
+            return;
+        }
+
+        const mapEl = document.getElementById('routeMap');
+        if (!mapEl) {
+            console.error('Route map element not found');
+            return;
+        }
+
+        console.log('Map container found:', mapEl.offsetHeight, 'x', mapEl.offsetWidth);
+
+        const destLat = parseFloat('{{ dest_lat|default:"10.8505" }}');
+        const destLng = parseFloat('{{ dest_lng|default:"76.2711" }}');
+        const destination = {
+            lat: isNaN(destLat) ? 10.8505 : destLat,
+            lng: isNaN(destLng) ? 76.2711 : destLng,
+        };
+
+        const map = new google.maps.Map(mapEl, {
+            center: destination,
+            zoom: 12,
+        });
+
+        const markerDest = new google.maps.Marker({
+            position: destination,
+            map: map,
+            title: '{{ place.name }}',
+            icon: {
+                path: google.maps.SymbolPath.CIRCLE,
+                scale: 8,
+                fillColor: '#FFD700',
+                fillOpacity: 0.9,
+                strokeColor: '#DAA520',
+                strokeWeight: 2,
+            }
+        });
+
+        const directionsService = new google.maps.DirectionsService();
+        const directionsRenderer = new google.maps.DirectionsRenderer({
+            map: map,
+            suppressMarkers: true,
+            polylineOptions: {
+                strokeColor: '#1fa2ff',
+                strokeWeight: 6,
+                strokeOpacity: 0.9
+            }
+        });
+
+        let userMarker = null;
+
+        function calculateAndDisplayRoute(origin) {
+            directionsService.route(
+                {
+                    origin: origin,
+                    destination: destination,
+                    travelMode: google.maps.TravelMode.DRIVING,
+                },
+                (result, status) => {
+                    if (status === 'OK') {
+                        directionsRenderer.setDirections(result);
+                        const bounds = new google.maps.LatLngBounds();
+                        bounds.extend(origin);
+                        bounds.extend(destination);
+                        map.fitBounds(bounds);
+                    } else {
+                        console.error('Google Directions request failed due to ' + status);
+                    }
+                }
+            );
+        }
+
+        function updatePosition(position) {
+            const currentLatLng = { lat: position.coords.latitude, lng: position.coords.longitude };
+            if (userMarker) {
+                userMarker.setPosition(currentLatLng);
+            } else {
+                userMarker = new google.maps.Marker({
+                    position: currentLatLng,
+                    map: map,
+                    title: 'Your location',
+                    icon: {
+                        path: google.maps.SymbolPath.BACKWARD_CLOSED_ARROW,
+                        scale: 6,
+                        fillColor: '#1fa2ff',
+                        fillOpacity: 0.95,
+                        strokeColor: '#0055cc',
+                        strokeWeight: 2,
+                    }
+                });
+            }
+
+            calculateAndDisplayRoute(currentLatLng);
+        }
+
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                position => {
+                    updatePosition(position);
+                    navigator.geolocation.watchPosition(pos => {
+                        updatePosition(pos);
+                    }, err => {
+                        console.warn('Geolocation watch error:', err.message);
+                    }, {
+                        enableHighAccuracy: true,
+                        maximumAge: 5000,
+                        timeout: 10000
+                    });
+                },
+                err => {
+                    console.warn('Geolocation error:', err.message);
+                    calculateAndDisplayRoute(destination);
+                },
+                { enableHighAccuracy: true, maximumAge: 5000, timeout: 10000 }
+            );
+        } else {
+            console.warn('Geolocation not supported');
+            calculateAndDisplayRoute(destination);
+        }
+    }
+
+    function setupEmbedToggle() {
+        const btn = document.getElementById('toggleEmbedMap');
+        const container = document.getElementById('embedMapContainer');
+        if (!btn || !container) return;
+
+        btn.addEventListener('click', () => {
+            const visible = container.style.display === 'block';
+            container.style.display = visible ? 'none' : 'block';
+            btn.textContent = visible ? 'Show place preview map' : 'Hide place preview map';
+        });
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => {
+            initializeRouteMap();
+            setupEmbedToggle();
+        });
+    } else {
+        initializeRouteMap();
+        setupEmbedToggle();
+    }
+</script>
+
+</body>
+</html>
+            initializeRouteMap();
+            setupEmbedToggle();
+        });
+    } else {
+        initializeRouteMap();
+        setupEmbedToggle();
+    }
+</script>
+
+</body>
+</html>

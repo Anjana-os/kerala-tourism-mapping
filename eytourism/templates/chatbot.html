@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Kerala Tourism AI Assistant</title>
+
+<style>
+
+body{
+margin:0;
+font-family:'Segoe UI',sans-serif;
+background:#f5f7fb;
+height:100vh;
+display:flex;
+flex-direction:column;
+}
+
+/* Header */
+
+.chat-header{
+background:#1fa2ff;
+color:white;
+padding:18px;
+font-size:20px;
+font-weight:600;
+text-align:center;
+}
+
+/* Chat area */
+
+.chatbox{
+flex:1;
+padding:20px;
+overflow-y:auto;
+display:flex;
+flex-direction:column;
+gap:12px;
+}
+
+/* User message */
+
+.user-message{
+align-self:flex-end;
+background:#1fa2ff;
+color:white;
+padding:12px 16px;
+border-radius:12px 12px 0 12px;
+max-width:60%;
+}
+
+/* AI message */
+
+.bot-message{
+align-self:flex-start;
+background:#e5e5ea;
+color:#333;
+padding:12px 16px;
+border-radius:12px 12px 12px 0;
+max-width:60%;
+}
+
+/* Input bar */
+
+.input-area{
+display:flex;
+padding:15px;
+border-top:1px solid #ddd;
+background:white;
+}
+
+.input-area input{
+flex:1;
+padding:12px;
+border-radius:10px;
+border:1px solid #ccc;
+font-size:15px;
+}
+
+.input-area button{
+margin-left:10px;
+padding:12px 20px;
+border:none;
+border-radius:10px;
+background:#1fa2ff;
+color:white;
+cursor:pointer;
+font-weight:600;
+}
+
+.input-area button:hover{
+background:#0f8be6;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="chat-header">
+🤖 Kerala Tourism AI Assistant
+</div>
+<div style="text-align:right; padding:10px;">
+<button onclick="clearChat()">Clear Chat</button>
+</div>
+
+<div id="chatbox" class="chatbox"></div>
+
+<div class="input-area">
+<input type="text" id="message" placeholder="Ask about Kerala tourism...">
+<button onclick="sendMessage()">Send</button>
+</div>
+
+
+<script>
+
+let chatbox = document.getElementById("chatbox");
+
+/* Load previous chat history when page loads */
+
+window.onload = function() {
+
+    let history = localStorage.getItem("chatHistory");
+
+    if (history) {
+        chatbox.innerHTML = history;
+        chatbox.scrollTop = chatbox.scrollHeight;
+    }
+}
+
+/* Send message */
+
+function sendMessage(){
+
+    let message = document.getElementById("message").value;
+
+    if(message.trim()=="") return;
+
+    chatbox.innerHTML += `<div class="user-message">${message}</div>`;
+
+    function getCookie(name) {
+let cookieValue = null;
+
+if (document.cookie && document.cookie !== '') {
+const cookies = document.cookie.split(';');
+
+for (let i = 0; i < cookies.length; i++) {
+const cookie = cookies[i].trim();
+
+if (cookie.substring(0, name.length + 1) === (name + '=')) {
+cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+break;
+}
+}
+}
+return cookieValue;
+}
+
+fetch("/chat-api/",{
+method:"POST",
+headers:{
+"Content-Type":"application/json",
+"X-CSRFToken": getCookie('csrftoken')
+},
+body:JSON.stringify({message:message})
+})
+
+    .then(response=>response.json())
+    .then(data=>{
+
+        chatbox.innerHTML += `<div class="bot-message">${data.reply}</div>`;
+
+        /* save history */
+
+        localStorage.setItem("chatHistory", chatbox.innerHTML);
+
+        chatbox.scrollTop = chatbox.scrollHeight;
+
+    });
+
+    document.getElementById("message").value="";
+}
+
+function clearChat(){
+    localStorage.removeItem("chatHistory");
+    chatbox.innerHTML="";
+}
+
+</script>
+
+</body>
+</html>

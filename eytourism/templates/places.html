@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Places in {{ category.name }}</title>
+
+    <style>
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(to bottom, #1fa2ff, #12d8fa, #a6ffcb);
+        }
+
+        header {
+            padding: 25px 40px;
+            color: white;
+        }
+
+        header h1 {
+            margin: 0;
+            font-weight: 700;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+            padding: 40px 20px;
+        }
+
+        .place-card {
+            background: rgba(255, 255, 255, 0.92);
+            border-radius: 18px;
+            padding: 25px 30px;
+            margin-bottom: 25px;
+            box-shadow: 0 12px 25px rgba(0,0,0,0.18);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .place-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 18px 35px rgba(0,0,0,0.25);
+        }
+
+        .place-name {
+            font-size: 24px;
+            font-weight: 700;
+            color: #045;
+        }
+
+        .view-btn {
+            text-decoration: none;
+            padding: 10px 18px;
+            border-radius: 12px;
+            background: linear-gradient(to right, #11998e, #38ef7d);
+            color: white;
+            font-weight: 600;
+            transition: opacity 0.3s ease;
+        }
+
+        .view-btn:hover {
+            opacity: 0.85;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 35px;
+            text-decoration: none;
+            font-weight: 600;
+            color: #034;
+        }
+
+        .empty {
+            text-align: center;
+            font-size: 20px;
+            color: #044;
+            margin-top: 60px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>🌊 Places in {{ category.name }}</h1>
+</header>
+
+<div class="container">
+{% if places %}
+<form method="GET" style="margin-bottom:30px; display:flex; gap:15px; flex-wrap:wrap;">
+
+    <!-- State Filter -->
+    <select name="state" style="padding:10px; border-radius:10px; border:none;">
+        <option value="">All States</option>
+        {% for s in states %}
+        <option value="{{ s.id }}">{{ s.name }}</option>
+        {% endfor %}
+    </select>
+
+    <!-- Season Filter -->
+    <select name="season" style="padding:10px; border-radius:10px; border:none;">
+        <option value="">All Seasons</option>
+        {% for s in seasons %}
+        <option value="{{ s.id }}">{{ s.name }}</option>
+        {% endfor %}
+    </select>
+
+    <!-- Button -->
+    <button type="submit" style="
+        padding:10px 18px;
+        border:none;
+        border-radius:10px;
+        background: linear-gradient(to right, #ff7e5f, #feb47b);
+        color:white;
+        font-weight:600;
+        cursor:pointer;
+    ">
+        Apply Filter
+    </button>
+
+</form>
+    {% for place in places %}
+<div class="place-card">
+
+    <img src="{{ place.image_url }}"
+         alt="{{ place.name }}"
+         style="width:130px; height:90px; object-fit:cover; border-radius:14px;">
+
+    <div style="flex:1; margin-left:25px;">
+        <div class="place-name">
+            {{ place.name }}
+        </div>
+
+        <div style="margin-top:6px; color:#055; font-weight:600;">
+            ⭐ {{ place.avg_rating }}
+        </div>
+
+        <div style="margin-top:4px; color:#066; font-size:15px;">
+            📍 {{ place.address }}
+        </div>
+    </div>
+
+    <a class="view-btn" href="{% url 'place_detail' place.id %}">
+        View Details →
+    </a>
+
+</div>
+{% endfor %}
+
+{% else %}
+    <div class="empty">
+        No places available yet 🌴
+    </div>
+{% endif %}
+
+<a class="back" href="{% url 'categories' %}">
+    ⬅ Back to Categories
+</a>
+</div>
+
+
+</body>
+</html>

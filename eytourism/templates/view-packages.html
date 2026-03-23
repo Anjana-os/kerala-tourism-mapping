@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Tour Packages</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(to bottom, #1fa2ff, #12d8fa, #a6ffcb);
+            min-height: 100vh;
+            padding: 30px 20px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        header {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 25px 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            margin: 0 0 15px 0;
+            color: #1fa2ff;
+            font-size: 28px;
+        }
+
+        .filter-bar {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        select {
+            padding: 10px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        select:focus {
+            border-color: #1fa2ff;
+            outline: none;
+        }
+
+        button {
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #1fa2ff, #12d8fa);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(31, 162, 255, 0.3);
+        }
+
+        .back-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            margin-left: auto;
+        }
+
+        .packages-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+
+        .package-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .package-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+        }
+
+        .package-image {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 60px;
+        }
+
+        .package-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .package-content {
+            padding: 20px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .place-name {
+            font-size: 12px;
+            color: #999;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .package-name {
+            font-size: 18px;
+            font-weight: 700;
+            color: #045;
+            margin-bottom: 8px;
+        }
+
+        .package-description {
+            font-size: 13px;
+            color: #666;
+            line-height: 1.5;
+            margin-bottom: 12px;
+            flex: 1;
+        }
+
+        .package-meta {
+            font-size: 13px;
+            color: #999;
+            margin-bottom: 12px;
+        }
+
+        .meta-item {
+            margin-bottom: 5px;
+        }
+
+        .price-tag {
+            font-size: 20px;
+            font-weight: 700;
+            color: #1fa2ff;
+            margin-bottom: 12px;
+        }
+
+        .business-info {
+            font-size: 12px;
+            color: #aaa;
+            margin-bottom: 12px;
+            padding-top: 12px;
+            border-top: 1px solid #eee;
+        }
+
+        .view-btn {
+            background: linear-gradient(135deg, #11998e, #38ef7d);
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            text-decoration: none;
+            display: block;
+        }
+
+        .view-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(56, 239, 125, 0.3);
+        }
+
+        .empty-message {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 60px 20px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            color: #aaa;
+            font-size: 16px;
+        }
+
+        @media (max-width: 768px) {
+            .filter-bar {
+                flex-direction: column;
+            }
+
+            .back-btn {
+                margin-left: 0;
+                width: 100%;
+            }
+
+            select {
+                width: 100%;
+            }
+
+            .packages-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+    <header>
+        <h1>📦 Tour Packages</h1>
+        <div class="filter-bar">
+            <form method="GET" style="display: flex; gap: 10px; flex: 1; flex-wrap: wrap;">
+                <select name="place">
+                    <option value="">All Destinations</option>
+                    {% for place in places %}
+                    <option value="{{ place.id }}" {% if request.GET.place == place.id|stringformat:"s" %}selected{% endif %}>
+                        {{ place.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+                <button type="submit">🔍 Filter</button>
+            </form>
+            <a href="{% url 'categories' %}" class="back-btn">⬅ Back</a>
+        </div>
+    </header>
+
+    <div class="packages-grid">
+        {% if packages %}
+            {% for package in packages %}
+            <div class="package-card">
+                <div class="package-image">
+                    {% if package.image_url %}
+                        <img src="{{ package.image_url }}" alt="{{ package.name }}">
+                    {% else %}
+                        🏨
+                    {% endif %}
+                </div>
+                <div class="package-content">
+                    <div class="place-name">📍 {{ package.place.name }}</div>
+                    <div class="package-name">{{ package.name }}</div>
+                    <div class="package-description">{{ package.description|truncatewords:20 }}</div>
+                    <div class="package-meta">
+                        <div class="meta-item">⏱️ <strong>Duration:</strong> {{ package.duration_days }} days</div>
+                        <div class="meta-item">📋 <strong>Includes:</strong> {{ package.includes|truncatewords:8 }}</div>
+                    </div>
+                    <div class="price-tag">💰 ₹{{ package.price }} per person</div>
+                    <div class="business-info">
+                        by <strong>{{ package.business_user.username }}</strong>
+                    </div>
+                    {% if package.contact_name %}
+                    <div class="business-info" style="border-top: 1px solid #eee; padding-top: 12px; color: #666;">
+                        <strong style="color: #1fa2ff;">📞 Contact:</strong><br>
+                        {{ package.contact_name }}<br>
+                        <a href="tel:{{ package.contact_phone }}" style="color: #1fa2ff; text-decoration: none;">📱 {{ package.contact_phone }}</a><br>
+                        <a href="mailto:{{ package.contact_email }}" style="color: #1fa2ff; text-decoration: none;">✉️ {{ package.contact_email }}</a>
+                        {% if package.contact_website %}<br>
+                        <a href="{{ package.contact_website }}" target="_blank" style="color: #1fa2ff; text-decoration: none;">🌐 Website</a>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                    <a href="{% url 'place_detail' package.place.id %}" class="view-btn">View Place Details →</a>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="empty-message">
+                ✨ No packages available<br>
+                <small>Check back soon for amazing tour packages!</small>
+            </div>
+        {% endif %}
+    </div>
+</div>
+</body>
+</html>
